@@ -1,8 +1,8 @@
 [project]
 name = "comfyui-mango-random"
 description = "🥭 Mango Random Nodes - A collection of random file selection nodes with image mask support"
-version = "1.0.0"
-license = {file = "LICENSE"}
+license = { file = "LICENSE.txt" }
+dependencies  = [] # Filled in from requirements.txt
 
 [project.urls]
 Repository = "https://github.com/mango-rgb/ComfyUI-Mango-Random-node"
