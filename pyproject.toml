@@ -1,5 +1,5 @@
 [project]
-name = "comfyui-mango-random"
+name = "comfyui-Mango-random"
 description = "🥭 Mango Random Nodes - A collection of random file nodes for ComfyUI"
 version = "1.0.0"
 license = {file = "LICENSE"}
