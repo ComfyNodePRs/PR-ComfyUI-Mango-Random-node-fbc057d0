@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-mango-random"
 description = "🥭 Mango Random Nodes - A collection of random file nodes for ComfyUI"
-version = "1.0.0"
+version = "1.0.1"
 license = {file = "LICENSE"}
 dependencies = ["opencv-python", "imageio-ffmpeg"]
 
