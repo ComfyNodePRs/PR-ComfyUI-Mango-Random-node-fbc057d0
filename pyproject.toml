@@ -10,6 +10,6 @@ Repository = "https://github.com/mango-rgb/ComfyUI-Mango-Random-node"
 #  Used by Comfy Registry https://comfyregistry.org
 
 [tool.comfy]
-PublisherId = "mango-rgb"
+PublisherId = "mango125"
 DisplayName = "ComfyUI-Mango-Random"
 Icon = "🥭"
