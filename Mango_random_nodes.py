@@ -289,14 +289,20 @@ class RandomImageNode:
             },
             "optional": {
                 "image1": ("IMAGE",),
+                "mask1": ("MASK",),
                 "image2": ("IMAGE",),
+                "mask2": ("MASK",),
                 "image3": ("IMAGE",),
+                "mask3": ("MASK",),
                 "image4": ("IMAGE",),
+                "mask4": ("MASK",),
                 "image5": ("IMAGE",),
+                "mask5": ("MASK",),
             }
         }
 
-    RETURN_TYPES = ("IMAGE",)
+    RETURN_TYPES = ("IMAGE", "MASK",)
+    RETURN_NAMES = ("image", "mask")
     FUNCTION = "random_image"
     CATEGORY = "🥭 芒果节点/图片"
 
@@ -305,40 +311,112 @@ class RandomImageNode:
         return float("NaN")
 
     def random_image(self, sort_mode, seed, **kwargs):
-        # 收集所有输入的图片
+        # 收集所有输入的图片和遮罩
         images = []
-        for key, value in kwargs.items():
-            if value is not None:  # 只处理已连接的图片输入
-                if isinstance(value, torch.Tensor):
-                    images.extend([value[i:i+1] for i in range(value.shape[0])])
+        masks = []
+        for i in range(1, 6):
+            img_key = f"image{i}"
+            mask_key = f"mask{i}"
+            if kwargs.get(img_key) is not None:
+                if isinstance(kwargs[img_key], torch.Tensor):
+                    img = kwargs[img_key]
+                    for j in range(img.shape[0]):
+                        image = img[j:j+1]
+                        # 如果有对应的遮罩就使用，否则创建全白遮罩
+                        if kwargs.get(mask_key) is not None:
+                            mask = kwargs[mask_key][j:j+1]
+                        else:
+                            mask = torch.ones((1, 1, img.shape[2], img.shape[3]), dtype=torch.float32)
+                        images.append(image)
+                        masks.append(mask)
         
         if not images:
             raise ValueError("至少需要连接一个图片输入")
             
         if len(images) == 1:
-            return (images[0],)
+            return (images[0], masks[0],)
             
         if sort_mode == "顺序循环":
             selected_index = self.current_index % len(images)
             self.current_index = (self.current_index + 1) % len(images)
             selected_image = images[selected_index]
+            selected_mask = masks[selected_index]
         else:  # 完全随机模式
             random.seed(seed)
-            selected_image = random.choice(images)
+            selected_index = random.randrange(len(images))
+            selected_image = images[selected_index]
+            selected_mask = masks[selected_index]
         
-        return (selected_image,)
+        return (selected_image, selected_mask,)
+
+
+class RandomTextNode:
+    def __init__(self):
+        self.current_index = 0
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "sort_mode": (["完全随机", "顺序循环"],),
+                "seed": ("INT", {"default": 0, "min": 0, "max": 0xffffffffffffffff}),
+            },
+            "optional": {
+                "text1": ("STRING", {"multiline": True}),
+                "text2": ("STRING", {"multiline": True}),
+                "text3": ("STRING", {"multiline": True}),
+                "text4": ("STRING", {"multiline": True}),
+                "text5": ("STRING", {"multiline": True}),
+            }
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("text",)
+    FUNCTION = "random_text"
+    CATEGORY = "🥭 芒果节点/文本"
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("NaN")
+
+    def random_text(self, sort_mode, seed, **kwargs):
+        # 收集所有输入的文本
+        texts = []
+        for i in range(1, 6):
+            text_key = f"text{i}"
+            if kwargs.get(text_key) is not None and kwargs[text_key].strip() != "":
+                texts.append(kwargs[text_key])
+        
+        if not texts:
+            raise ValueError("至少需要连接一个文本输入")
+            
+        if len(texts) == 1:
+            return (texts[0],)
+            
+        if sort_mode == "顺序循环":
+            selected_index = self.current_index % len(texts)
+            self.current_index = (self.current_index + 1) % len(texts)
+            selected_text = texts[selected_index]
+        else:  # 完全随机模式
+            random.seed(seed)
+            selected_index = random.randrange(len(texts))
+            selected_text = texts[selected_index]
+        
+        return (selected_text,)
 
 
 NODE_CLASS_MAPPINGS = {
-    "Random Video Path": RandomVideoPathNode,
-    "Random Image Path": RandomImagePathNode,
-    "Random File Path": RandomFilePathNode,
-    "Random Image": RandomImageNode,
+    "RandomFilePathNode": RandomFilePathNode,
+    "RandomImagePathNode": RandomImagePathNode,
+    "RandomVideoPathNode": RandomVideoPathNode,
+    "RandomImageNode": RandomImageNode,
+    "RandomTextNode": RandomTextNode,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "Random Video Path": "随机视频 🥭",
-    "Random Image Path": "随机图片_路径 🥭",
-    "Random File Path": "随机文件 🥭",
-    "Random Image": "随机图片 🥭",
+    "RandomFilePathNode": "随机文件路径",
+    "RandomImagePathNode": "随机图片路径",
+    "RandomVideoPathNode": "随机视频路径",
+    "RandomImageNode": "随机图片",
+    "RandomTextNode": "随机文本",
 }
